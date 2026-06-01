@@ -1,10 +1,10 @@
 // ─── DATABASE: tithes, offerings, financial data ──────────────────────────────
-const SUPABASE_URL = 'https://bchvcxkocdlrkkzivuun.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjaHZjeGtvY2Rscmtreml2dXVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyODA3NjksImV4cCI6MjA5Mjg1Njc2OX0.oyfzu_VNk9nZocRcq02JTmxdgQEi3BqclZEKgHwqF5U';
+const SUPABASE_URL = 'https://uuxzqpppblrwamevdbbl.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1eHpxcHBwYmxyd2FtZXZkYmJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMTY0MTUsImV4cCI6MjA5NTg5MjQxNX0.5krTDKSbqZE_4Tq5HztObDcqMASTltg_lNGZzK33dLQ';
 
 // ─── DATABASE: users (login / settings) ───────────────────────────────────────
-const USERS_URL = 'https://fczudbtgtpkxteppckwb.supabase.co';
-const USERS_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjenVkYnRndHBreHRlcHBja3diIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5NzczMzEsImV4cCI6MjA5MzU1MzMzMX0.AZKGqLFVB-VpBsDrg0ekOzX755t5kLfgWZPEJ92ELeU';
+const USERS_URL = 'https://sdutjkcoxogtjqqgqlxf.supabase.co';
+const USERS_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkdXRqa2NveG9ndGpxcWdxbHhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMTY3NTMsImV4cCI6MjA5NTg5Mjc1M30.6PaWS2ODNMrBQQSC4T93LZdXDKerPc1FAXD9sD3Mkpc';
 
 const HEADERS = {
   'apikey': SUPABASE_KEY,
@@ -93,25 +93,25 @@ async function fetchOfferingsByCode(code) {
 // ─── DUP TABLES (dup-tithes, dup-offerings, dup-mission) ─────────────────────
 async function fetchDupTithes() {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup-tithes?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${SUPABASE_URL}/rest/v1/dup_tithes?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
 async function fetchDupOfferings() {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup-offerings?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${SUPABASE_URL}/rest/v1/dup_offerings?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
 async function fetchDupTithesByCode(code) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup-tithes?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${SUPABASE_URL}/rest/v1/dup_tithes?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
 async function fetchDupOfferingsByCode(code) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup-offerings?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${SUPABASE_URL}/rest/v1/dup_offerings?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
