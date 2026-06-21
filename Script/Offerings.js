@@ -26,7 +26,7 @@ let mainChart = null;
 function renderPage(data2025, data2026, budgetData, missionData, missionData2026) {
   const t25 = data2025.reduce((a,b)=>a+(b||0),0);
   const t26 = data2026.reduce((a,b)=>a+(b||0),0);
-  const tBgt = budgetData.reduce((a,b)=>a+(b||0),0);
+  const tBgt = budgetData.some(v => v != null) ? budgetData.reduce((a,b)=>a+(b||0),0) : null;
   const tDiff = t26 - t25, tPct = ((tDiff/t25)*100).toFixed(1);
   const tCls = tDiff >= 0 ? 'variance-pos' : 'variance-neg';
   const tArrow = tDiff >= 0 ? '▲' : '▼';
@@ -82,7 +82,7 @@ fetchDupOfferings().then(rows => {
   const grouped         = groupByMission(rows);
   const data2025        = buildSpucTotal(grouped, 2025);
   const data2026        = buildSpucTotal(grouped, 2026);
-  const budgetData      = buildSpucTotal(grouped, 2026, 'budget');
+  const budgetData      = new Array(12).fill(null);
   const missionData     = MISSION_ORDER.map(c => buildMonthArray((grouped[c]&&grouped[c][2025])||[]));
   const missionData2026 = MISSION_ORDER.map(c => buildMonthArray((grouped[c]&&grouped[c][2026])||[]));
 

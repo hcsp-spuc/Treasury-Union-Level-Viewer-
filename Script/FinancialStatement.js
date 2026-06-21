@@ -5,7 +5,7 @@
       syncAllMonths(mi);
       await renderBalanceSheet();
       await renderIncomeStatement();
-      renderCashFlow();
+      await renderCashFlow();
       await renderFinancialLiquidity();
       await renderConferenceCard(mi);
       _rendering = false;
@@ -417,7 +417,7 @@
       const cur = new Date().getMonth();
       await renderAll(cur);
     });
-    window.addEventListener('resize', () => { alignBsColHeader(); alignIsColHeader(); alignFlColHeader(); });
+    window.addEventListener('resize', () => { alignBsColHeader(); alignIsColHeader(); alignCfColHeader(); alignFlColHeader(); });
 
     let bsZoomLevel = 100;
     function bsZoom(dir) {
@@ -437,8 +437,27 @@
     // ---- Income Statement monthly data (DB-backed) ----
     const isDataByMonth = new Array(12).fill(null);
 
+    const IS_KEY_MAP = {
+      'TITHE_INCOME':                   'tithe_income_net',
+      'OFFERING_INCOME':                'offering_income',
+      'INVESTMENT_INCOME':              'investment_income',
+      'OTHER_OPERATING_INCOME':         'other_operating_income',
+      'TOTAL_EARNED_OPERATING_INCOME':  'total_earned_operating_income',
+      'EMPLOYEE_RELATED_EXPENSES':      'employee_expense',
+      'PROGRAM_SPECIFIC_EXPENSES':      'program_expense',
+      'ADMINISTRATIVE_EXPENSES':        'admin_expense',
+      'OFFICE_EXPENSES':                'office_expense',
+      'GENERAL_EXPENSES':               'general_expense',
+      'PLANT_OPERATION_EXPENSES':       'plant_expense',
+      'TOTAL_OPERATING_EXPENSES':       'total_operating_expenses',
+      'INCREASE_FROM_OPERATIONS':       'increase_before_transfers',
+      'NET_ASSETS_BEGIN':               'net_assets_jan1',
+      'NET_ASSETS_END':                 'net_assets_period_end',
+    };
+
     function getLineVal(map, key, field) {
-      const row = map[key];
+      const dbKey = IS_KEY_MAP[key] ?? key.toLowerCase();
+      const row = map[dbKey];
       if (!row) return 0;
       const n = Number(row[field]);
       return Number.isFinite(n) ? n : 0;
@@ -463,7 +482,7 @@
           budgetByKey[key] = { budget_year: yr, amount: Number(r.budget_amount) || 0 };
         }
       });
-      const b = (key) => budgetByKey[key]?.amount ?? 0;
+      const b = (key) => { const dk = IS_KEY_MAP[key] ?? key.toLowerCase(); return budgetByKey[dk]?.amount ?? 0; };
 
       isDataByMonth[mi] = {
         tithe25: getLineVal(lineMap, 'TITHE_INCOME', 'total_2025'),
@@ -659,7 +678,7 @@
         row('PLANT OPERATION EXPENSES (NOTE 21)',plantOF,plantPF,d.plant26,d.budgetPlant26,d.plant25) +
         subtotalRow('TOTAL OPERATING EXPENSES',totalExpOF,totalExpPF,totalExp26,d.budgetExp26,totalExp25) +
         budgetRow('BUDGETED OP EXPENSES '+mn.toUpperCase()+' '+CURRENT_YEAR, d.budgetExp26) +
-        highlightRow('INCREASE (DECREASE) BEFORE APPROP',incBefAppOF,incBefAppPF,incBefApp26,'',incBefApp25) +
+        highlightRow('INCREASE (DECREASE) BEFORE APPROP',incBefAppOF,incBefAppPF,incBefApp26,d.budgetInc26-d.budgetExp26,incBefApp25) +
         spacer() +
         subSecHdr('Operating Appropriations') +
         row('TITHE APPROPRIATION RECEIVED (S-22)',0,0,appRec26,d.budgetAppRec26,appRec25) +
@@ -700,58 +719,114 @@
       document.getElementById('isZoomLabel').textContent = isZoomLevel + '%';
     }
 
-    // ---- Cash Flow monthly data ----
-    const cfData = [
-      { tithes:61301229.98, offerings:23721985.60, ops:46700000, remit:15500000, equip:2500000, disposal:350000, loan:0, cashBeg:17776784.42 },
-      { tithes:58420180.00, offerings:22380450.00, ops:44200000, remit:14800000, equip:1800000, disposal:200000, loan:0, cashBeg:38450000.00 },
-      { tithes:63480300.00, offerings:24920400.00, ops:47800000, remit:15900000, equip:2100000, disposal:420000, loan:0, cashBeg:62050630.00 },
-      { tithes:62150200.00, offerings:23890300.00, ops:46500000, remit:15600000, equip:2300000, disposal:310000, loan:0, cashBeg:85271030.00 },
-      { tithes:57320100.00, offerings:21780500.00, ops:43900000, remit:14500000, equip:1600000, disposal:180000, loan:0, cashBeg:109016030.00 },
-      { tithes:65840500.00, offerings:25580200.00, ops:49200000, remit:16400000, equip:2600000, disposal:480000, loan:0, cashBeg:131396030.00 },
-      { tithes:56910300.00, offerings:21250800.00, ops:43100000, remit:14200000, equip:1500000, disposal:160000, loan:0, cashBeg:157696030.00 },
-      { tithes:61480200.00, offerings:23408300.00, ops:46100000, remit:15300000, equip:2000000, disposal:280000, loan:0, cashBeg:178406030.00 },
-      { tithes:66420600.00, offerings:25608400.00, ops:49800000, remit:16600000, equip:2700000, disposal:520000, loan:0, cashBeg:201974030.00 },
-      { tithes:55210400.00, offerings:20828600.00, ops:42500000, remit:14000000, equip:1400000, disposal:140000, loan:0, cashBeg:226824030.00 },
-      { tithes:60280300.00, offerings:22880600.00, ops:45400000, remit:15100000, equip:1900000, disposal:240000, loan:0, cashBeg:245294030.00 },
-      { tithes:68820400.00, offerings:26658800.00, ops:51200000, remit:17100000, equip:2900000, disposal:580000, loan:0, cashBeg:266314030.00 }
+    // ---- Cash Flow structure template \u2014 labels only, no values (used when month has no data) ----
+    const CASH_FLOW_TEMPLATE = [
+      { type: 'section',  label: 'CASH FLOWS FROM OPERATING ACTIVITIES' },
+      { type: 'data',     label: 'INCREASE (DECREASE) IN NET ASSETS' },
+      { type: 'data',     label: 'ADJUSTMENTS TO ELIMINATE NON-CASH ITEMS AND RECLASSIFY NON-OPERATING ITEMS:' },
+      { type: 'data',     label: 'DEPRECIATION EXPENSE' },
+      { type: 'data',     label: 'DECREASE (INCREASE) IN ACCOUNTS RECEIVABLE' },
+      { type: 'data',     label: 'DECREASE (INCREASE) IN INVENTORIES' },
+      { type: 'data',     label: 'DECREASE (INCREASE) IN PREPAYMENTS AND OTHER CURRENT ASSETS' },
+      { type: 'data',     label: 'INCREASE (DECREASE) IN ACCOUNTS PAYABLE' },
+      { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY OPERATING ACTIVITIES' },
+      { type: 'section',  label: 'CASH FLOWS FROM INVESTING ACTIVITIES' },
+      { type: 'data',     label: 'PURCHASE OF PLANT ASSETS' },
+      { type: 'data',     label: 'PURCHASE OF PLANT WIP' },
+      { type: 'data',     label: 'NOTES RECEIVABLE ISSUED' },
+      { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY INVESTING ACTIVITIES' },
+      { type: 'section',  label: 'CASH FLOWS FROM FINANCING ACTIVITIES' },
+      { type: 'data',     label: 'PRINCIPAL PAYMENTS MADE ON LONG-TERM DEBT' },
+      { type: 'data',     label: 'PROCEEDS (PAYMENTS) FROM INTERFUND BORROWING' },
+      { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY FINANCING ACTIVITIES' },
+      { type: 'grand',    label: 'NET INCREASE (DECREASE) IN CASH AND CASH EQUIVALENTS' },
+      { type: 'data',     label: 'BEGINNING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH' },
+      { type: 'grand',    label: 'ENDING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH' },
     ];
 
-    function fmtCf(n) { return '\u20B1 ' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
-    function fmtCfNeg(n) { return '( \u20B1 ' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' )'; }
+    // ---- Cash Flow data \u2014 keyed by month index (0=Jan \u2026 11=Dec), only provided months have data ----
+    const CASH_FLOW_BY_MONTH = {
+      4: [ // May 2026
+        { type: 'section',  label: 'CASH FLOWS FROM OPERATING ACTIVITIES' },
+        { type: 'data',     label: 'INCREASE (DECREASE) IN NET ASSETS',                                           v26: 33341910,   v25: -9146848 },
+        { type: 'data',     label: 'ADJUSTMENTS TO ELIMINATE NON-CASH ITEMS AND RECLASSIFY NON-OPERATING ITEMS:', v26: null,       v25: null },
+        { type: 'data',     label: 'DEPRECIATION EXPENSE',                                                        v26: 2755167,    v25: 2852079 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN ACCOUNTS RECEIVABLE',                                  v26: -58238402,  v25: 7083600 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN INVENTORIES',                                          v26: -542447,    v25: -1572450 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN PREPAYMENTS AND OTHER CURRENT ASSETS',                 v26: 19875,      v25: null },
+        { type: 'data',     label: 'INCREASE (DECREASE) IN ACCOUNTS PAYABLE',                                     v26: 29070683,   v25: -32219447 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY OPERATING ACTIVITIES',                            v26: 6406786,    v25: -33003000 },
+        { type: 'section',  label: 'CASH FLOWS FROM INVESTING ACTIVITIES' },
+        { type: 'data',     label: 'PURCHASE OF PLANT ASSETS',                                                    v26: null,       v25: -770730 },
+        { type: 'data',     label: 'PURCHASE OF PLANT WIP',                                                       v26: -254613,    v25: null },
+        { type: 'data',     label: 'NOTES RECEIVABLE ISSUED',                                                     v26: 2618288,    v25: 464800 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY INVESTING ACTIVITIES',                            v26: 2363675,    v25: -305930 },
+        { type: 'section',  label: 'CASH FLOWS FROM FINANCING ACTIVITIES' },
+        { type: 'data',     label: 'PRINCIPAL PAYMENTS MADE ON LONG-TERM DEBT',                                   v26: -274556,    v25: -1009300 },
+        { type: 'data',     label: 'PROCEEDS (PAYMENTS) FROM INTERFUND BORROWING',                                v26: null,       v25: 0 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY FINANCING ACTIVITIES',                            v26: -274556,    v25: -1009300 },
+        { type: 'grand',    label: 'NET INCREASE (DECREASE) IN CASH AND CASH EQUIVALENTS',                        v26: 8495906,    v25: -34318200 },
+        { type: 'data',     label: 'BEGINNING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',             v26: 207427824,  v25: 270535457 },
+        { type: 'grand',    label: 'ENDING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',                v26: 215923729,  v25: 236217189 },
+      ],
+    };
 
-    function renderCashFlow() {
+    function fmtCfVal(v) {
+      if (v === null || v === undefined) return '';
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '';
+      const abs = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n < 0 ? '(' + abs + ')' : abs;
+    }
+
+    async function renderCashFlow() {
       const mi = parseInt(document.getElementById('cfMonthSelect').value);
       syncAllMonths(mi);
-      const d = cfData[mi];
       const mn = MONTHS[mi];
-      const lastDay = new Date(2026, mi + 1, 0).getDate();
-      document.getElementById('cfPeriodLabel').textContent = mn.toUpperCase() + ' 2026';
-      const netOps = d.tithes + d.offerings - d.ops - d.remit;
-      const netInv = d.disposal - d.equip;
-      const netFin = -d.loan;
-      const netIncrease = netOps + netInv + netFin;
-      const cashEnd = d.cashBeg + netIncrease;
-      document.getElementById('cfTableBody').innerHTML = `
-        <tr class="section-header"><td colspan="2">OPERATING ACTIVITIES</td></tr>
-        <tr><td class="fs-label indent">CASH RECEIVED FROM TITHES</td><td class="fs-amount">${fmtCf(d.tithes)}</td></tr>
-        <tr><td class="fs-label indent">CASH RECEIVED FROM OFFERINGS</td><td class="fs-amount">${fmtCf(d.offerings)}</td></tr>
-        <tr><td class="fs-label indent">CASH PAID FOR OPERATIONS</td><td class="fs-amount neg">${fmtCfNeg(d.ops)}</td></tr>
-        <tr><td class="fs-label indent">CASH REMITTED TO DIVISION</td><td class="fs-amount neg">${fmtCfNeg(d.remit)}</td></tr>
-        <tr class="subtotal-row"><td class="fs-label">NET CASH FROM OPERATIONS</td><td class="fs-amount">${fmtCf(netOps)}</td></tr>
-        <tr class="spacer"><td colspan="2"></td></tr>
-        <tr class="section-header"><td colspan="2">INVESTING ACTIVITIES</td></tr>
-        <tr><td class="fs-label indent">PURCHASE OF EQUIPMENT</td><td class="fs-amount neg">${fmtCfNeg(d.equip)}</td></tr>
-        <tr><td class="fs-label indent">PROCEEDS FROM ASSET DISPOSAL</td><td class="fs-amount">${fmtCf(d.disposal)}</td></tr>
-        <tr class="subtotal-row"><td class="fs-label">NET CASH FROM INVESTING</td><td class="fs-amount ${netInv < 0 ? 'neg' : ''}">${netInv < 0 ? fmtCfNeg(-netInv) : fmtCf(netInv)}</td></tr>
-        <tr class="spacer"><td colspan="2"></td></tr>
-        <tr class="section-header"><td colspan="2">FINANCING ACTIVITIES</td></tr>
-        <tr><td class="fs-label indent">LOAN REPAYMENTS</td><td class="fs-amount neg">${fmtCfNeg(d.loan)}</td></tr>
-        <tr class="subtotal-row"><td class="fs-label">NET CASH FROM FINANCING</td><td class="fs-amount">${fmtCf(0)}</td></tr>
-        <tr class="spacer"><td colspan="2"></td></tr>
-        <tr class="total-row highlight"><td class="fs-label">NET INCREASE IN CASH</td><td class="fs-amount gold">${fmtCf(netIncrease)}</td></tr>
-        <tr><td class="fs-label indent">CASH - BEGINNING OF PERIOD</td><td class="fs-amount">${fmtCf(d.cashBeg)}</td></tr>
-        <tr class="total-row highlight"><td class="fs-label">CASH - END OF PERIOD (${mn.toUpperCase()} ${lastDay}, 2026)</td><td class="fs-amount gold">${fmtCf(cashEnd)}</td></tr>
-      `;
+      document.getElementById('cfPeriodLabel').textContent = mn.toUpperCase() + ' ' + CURRENT_YEAR;
+      const rows = CASH_FLOW_BY_MONTH[mi] || CASH_FLOW_TEMPLATE;
+      document.getElementById('cfTableBody').innerHTML = rows.map(r => {
+        const v26 = fmtCfVal(r.v26);
+        const v25 = fmtCfVal(r.v25);
+        const neg26 = (r.v26 !== null && r.v26 < 0) ? ' neg' : '';
+        const neg25 = (r.v25 !== null && r.v25 < 0) ? ' neg' : '';
+        if (r.type === 'section') {
+          return `<tr class="section-header"><td colspan="3">${r.label}</td></tr>`;
+        }
+        if (r.type === 'grand') {
+          return `<tr class="total-row highlight"><td class="fs-label">${r.label}</td><td class="fs-amount center gold">${v26}</td><td class="fs-amount center gold">${v25}</td></tr>`;
+        }
+        if (r.type === 'subtotal') {
+          return `<tr class="subtotal-row"><td class="fs-label">${r.label}</td><td class="fs-amount center${neg26}">${v26}</td><td class="fs-amount center${neg25}">${v25}</td></tr>`;
+        }
+        return `<tr><td class="fs-label indent">${r.label}</td><td class="fs-amount center${neg26}">${v26}</td><td class="fs-amount center${neg25}">${v25}</td></tr>`;
+      }).join('');
+      alignCfColHeader();
+    }
+
+    function alignCfColHeader() {
+      const table = document.getElementById('cfTable');
+      const header = document.getElementById('cfColHeader');
+      if (!table || !header) return;
+      const probeCell = table.querySelector('tbody tr td:nth-child(3)');
+      if (!probeCell) return;
+      const row = probeCell.parentElement;
+      if (!row) return;
+      const cells = row.querySelectorAll('td');
+      if (cells.length !== 3) return;
+      const w1 = cells[0].getBoundingClientRect().width;
+      const w2 = cells[1].getBoundingClientRect().width;
+      const w3 = cells[2].getBoundingClientRect().width;
+      if (w1 <= 0 || w2 <= 0 || w3 <= 0) return;
+      const assetsLabel = header.querySelector('.bs-col-assets');
+      const yearLabels = header.querySelectorAll('.bs-col-label');
+      if (!assetsLabel || yearLabels.length < 2) return;
+      assetsLabel.style.width = w1 + 'px';
+      assetsLabel.style.flex = '0 0 ' + w1 + 'px';
+      yearLabels[0].style.width = w2 + 'px';
+      yearLabels[0].style.flex = '0 0 ' + w2 + 'px';
+      yearLabels[1].style.width = w3 + 'px';
+      yearLabels[1].style.flex = '0 0 ' + w3 + 'px';
     }
 
     let cfZoomLevel = 100;
@@ -851,11 +926,12 @@
       const mi = parseInt(document.getElementById('flMonthSelect').value);
       syncAllMonths(mi);
       try {
-        await loadFinancialIndicatorMonth(mi);
+        await Promise.all([loadFinancialIndicatorMonth(mi), loadIncomeStatementMonth(mi)]);
       } catch (err) {
         console.error('Failed loading financial indicator data:', err);
       }
       const d = flDataByMonth[mi] || flDefaultData;
+      const d_is = isDataByMonth[mi] || {};
       const mn = MONTHS[mi];
       document.getElementById('flPeriodLabel').textContent = mn.toUpperCase() + ' ' + CURRENT_YEAR;
 
@@ -865,8 +941,11 @@
       const availableWorkingCapital26 = d.currentAssets26 - d.currentLiab26 - d.donorRestriction26;
       const availableWorkingCapital25 = d.currentAssets25 - d.currentLiab25 - d.donorRestriction25;
 
-      const recWcMin26 = (coreTotal26 / 12) * d.recommendedMonthsWc26;
-      const recWcMin25 = (coreTotal25 / 12) * d.recommendedMonthsWc25;
+      // If recommended_months_wc_2025 > 50, it's stored as a percentage override, not months
+      const wcRecMonths26 = d.recommendedMonthsWc26 > 0 && d.recommendedMonthsWc26 <= 50 ? d.recommendedMonthsWc26 : 9;
+      const wcRecMonths25 = d.recommendedMonthsWc25 > 0 && d.recommendedMonthsWc25 <= 50 ? d.recommendedMonthsWc25 : 9;
+      const recWcMin26 = (coreTotal26 / 12) * wcRecMonths26;
+      const recWcMin25 = (coreTotal25 / 12) * wcRecMonths25;
       const wcSurplus26 = availableWorkingCapital26 - recWcMin26;
       const wcSurplus25 = availableWorkingCapital25 - recWcMin25;
       const wcMonths26 = availableWorkingCapital26 / (coreTotal26 / 12);
@@ -874,31 +953,35 @@
       const wcMonthsDisplay26 = d.workingMonths26 ?? Math.round(wcMonths26);
       const wcMonthsDisplay25 = d.workingMonths25 ?? Math.round(wcMonths25);
 
-      const totalLiquidCurrentAssets26 = d.cash26 - d.heldForAgency26 + d.investments26;
-      const totalLiquidCurrentAssets25 = d.cash25 - d.heldForAgency25 + d.investments25;
+      const totalLiquidCurrentAssets26 = d.cash26 + d.heldForAgency26 + d.investments26;
+      const totalLiquidCurrentAssets25 = d.cash25 + d.heldForAgency25 + d.investments25;
       const totalCommitments26 = d.currentLiab26 + d.donorRestriction26;
       const totalCommitments25 = d.currentLiab25 + d.donorRestriction25;
       const availableLiquidAssets26 = totalLiquidCurrentAssets26 - totalCommitments26;
       const availableLiquidAssets25 = totalLiquidCurrentAssets25 - totalCommitments25;
 
-      const recLaMin26 = ((coreTotal26 * 0.5) / 12) * d.recommendedMonthsLa26;
-      const recLaMin25 = ((coreTotal25 * 0.5) / 12) * d.recommendedMonthsLa25;
+      // If recommended_months_la_2025 > 50, it's stored as a percentage override, not months
+      const laRecMonths26 = d.recommendedMonthsLa26 > 0 && d.recommendedMonthsLa26 <= 50 ? d.recommendedMonthsLa26 : 6;
+      const laRecMonths25 = d.recommendedMonthsLa25 > 0 && d.recommendedMonthsLa25 <= 50 ? d.recommendedMonthsLa25 : 6;
+      const recLaMin26 = (coreTotal26 / 12) * laRecMonths26;
+      const recLaMin25 = (coreTotal25 / 12) * laRecMonths25;
       const laSurplus26 = availableLiquidAssets26 - recLaMin26;
       const laSurplus25 = availableLiquidAssets25 - recLaMin25;
-      const laMonths26 = availableLiquidAssets26 / ((coreTotal26 * 0.5) / 12);
-      const laMonths25 = availableLiquidAssets25 / ((coreTotal25 * 0.5) / 12);
+      const laMonths26 = availableLiquidAssets26 / (coreTotal26 / 12);
+      const laMonths25 = availableLiquidAssets25 / (coreTotal25 / 12);
       const laMonthsDisplay26 = d.liquidMonths26 ?? Math.round(laMonths26);
       const laMonthsDisplay25 = d.liquidMonths25 ?? Math.round(laMonths25);
 
-      const wcCoverage26 = (availableWorkingCapital26 / recWcMin26) * 100;
-      const wcCoverage25 = (availableWorkingCapital25 / recWcMin25) * 100;
-      const liquidCoverage26 = (availableLiquidAssets26 / recLaMin26) * 100;
-      const liquidCoverage25 = (availableLiquidAssets25 / recLaMin25) * 100;
+      // Use stored percentage directly if available; fall back to computed
+      const wcCoverage26 = d.requiredMonthsWc > 0 ? d.requiredMonthsWc : (availableWorkingCapital26 / recWcMin26) * 100;
+      const wcCoverage25 = d.recommendedMonthsWc25 > 50 ? d.recommendedMonthsWc25 : (availableWorkingCapital25 / recWcMin25) * 100;
+      const liquidCoverage26 = d.requiredMonthsLa > 0 ? d.requiredMonthsLa : (availableLiquidAssets26 / recLaMin26) * 100;
+      const liquidCoverage25 = d.recommendedMonthsLa25 > 50 ? d.recommendedMonthsLa25 : (availableLiquidAssets25 / recLaMin25) * 100;
 
       document.getElementById('flTableBody').innerHTML = `
           <tr class="section-header"><td colspan="3">CORE EXPENSES</td></tr>
           <tr><td class="fs-label indent">OPERATING EXPENSES</td><td class="fs-amount center">${fmtFl(d.coreOperating26)}</td><td class="fs-amount center">${fmtFl(d.coreOperating25)}</td></tr>
-          <tr><td class="fs-label indent">NET OUTGOING REMITTANCE</td><td class="fs-amount center">${fmtFl(d.coreRemittance26)}</td><td class="fs-amount center">${fmtFl(d.coreRemittance25)}</td></tr>
+          <tr><td class="fs-label indent">NET OUTGOING APPROPRIATIONS</td><td class="fs-amount center">${fmtFl(d.coreRemittance26)}</td><td class="fs-amount center">${fmtFl(d.coreRemittance25)}</td></tr>
           <tr class="subtotal-row"><td class="fs-label indent-sub">TOTAL CORE EXPENSES</td><td class="fs-amount center">${fmtFl(coreTotal26)}</td><td class="fs-amount center">${fmtFl(coreTotal25)}</td></tr>
           <tr class="spacer"><td colspan="3"></td></tr>
 
@@ -914,7 +997,7 @@
 
           <tr class="section-header"><td colspan="3">AVAILABLE LIQUID ASSETS</td></tr>
           <tr><td class="fs-label indent">CASH AND CASH EQUIVALENTS</td><td class="fs-amount center">${fmtFl(d.cash26)}</td><td class="fs-amount center">${fmtFl(d.cash25)}</td></tr>
-          <tr><td class="fs-label indent">LESS: HELD FOR AGENCY</td><td class="fs-amount center neg">${fmtFlNeg(d.heldForAgency26)}</td><td class="fs-amount center neg">${fmtFlNeg(d.heldForAgency25)}</td></tr>
+          <tr><td class="fs-label indent">CASH HELD FOR AGENCY</td><td class="fs-amount center">${fmtFl(d.heldForAgency26)}</td><td class="fs-amount center">${fmtFl(d.heldForAgency25)}</td></tr>
           <tr><td class="fs-label indent">INVESTMENTS</td><td class="fs-amount center">${fmtFl(d.investments26)}</td><td class="fs-amount center">${fmtFl(d.investments25)}</td></tr>
           <tr class="subtotal-row"><td class="fs-label indent-sub">TOTAL LIQUID CURRENT ASSETS</td><td class="fs-amount center">${fmtFl(totalLiquidCurrentAssets26)}</td><td class="fs-amount center">${fmtFl(totalLiquidCurrentAssets25)}</td></tr>
           <tr><td class="fs-label indent">MINUS: TOTAL COMMITMENTS</td><td class="fs-amount center neg">${fmtFlNeg(totalCommitments26)}</td><td class="fs-amount center neg">${fmtFlNeg(totalCommitments25)}</td></tr>
