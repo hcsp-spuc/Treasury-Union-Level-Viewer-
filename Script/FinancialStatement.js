@@ -1105,11 +1105,10 @@
         </tr>`;
       }).join('');
 
-      // Always append a dedicated SDA ENTITIES row at the bottom if data exists
-      if (hasSdaData) {
-        const drillLabel = key === 'ar' ? 'SDA ENTITIES WITHIN SPUC' : 'SDA ENTITIES WITHIN SPUC';
+      // Append SDA drill row at the bottom for AP only (AR already shows NET ACCOUNTS RECEIVABLE as last row)
+      if (hasSdaData && key !== 'ar') {
         tbody.innerHTML += `<tr class="nt-subtotal" onclick="openDrill('${sdaDrillKey}')" style="cursor:pointer;">
-          <td class="nt-label nt-indent">${drillLabel} <span class="drill-icon" style="color:#f5a623;">&#9654;</span></td>
+          <td class="nt-label nt-indent">SDA ENTITIES WITHIN SPUC <span class="drill-icon" style="color:#f5a623;">&#9654;</span></td>
           <td class="nt-val"></td>
           <td class="nt-val"></td>
         </tr>`;
