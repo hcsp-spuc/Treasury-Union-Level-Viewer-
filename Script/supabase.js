@@ -233,6 +233,13 @@ async function fetchFinancialIndicator(reportYear, reportMonth) {
   );
 }
 
+// ─── TITHE ACCOUNTABILITY ─────────────────────────────────────────────────────
+async function fetchTitheAccountability(year, month) {
+  return supabaseRequest(
+    `${SUPABASE_URL}/rest/v1/tithe_accountability?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+  );
+}
+
 // ─── MONTHLY REPORT ───────────────────────────────────────────────────────────
 async function fetchMonthlyReport(year, month) {
   return supabaseRequest(

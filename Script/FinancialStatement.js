@@ -7,7 +7,7 @@
       await renderIncomeStatement();
       await renderCashFlow();
       await renderFinancialLiquidity();
-      renderTitheAccountability();
+      await renderTitheAccountability();
       await renderConferenceCard(mi);
       _rendering = false;
     }
@@ -853,37 +853,36 @@
       alignCfColHeader();
     }
 
-    // ---- Accountability for the Use of Tithe (hardcoded per month, index 0 = Jan) ----
-    // r = % of tithe received, u = % of tithe used; null renders blank.
-    const TITHE_ACCOUNTABILITY_BY_MONTH = {
-      9: [ // October 2026
-        { type: 'section',  label: 'TITHE RECEIVED' },
-        { type: 'data',     label: 'A. TITHE RECEIVED FROM MEMBERS',                       amt: 2083639,    r: 0.71,    u: null },
-        { type: 'data',     label: 'B. TITHE PERCENTAGES RECEIVED FROM LOWER ORGANIZATIONS', amt: 290973720, r: 212.60,  u: null },
-        { type: 'data',     label: 'C. TITHE APPROPRIATIONS RECEIVED FROM HIGHER ORGANIZATIONS', amt: 2191534, r: 1.60,  u: null },
-        { type: 'data',     label: 'D. TITHE RECEIVED FROM ANY OTHER SOURCE',              amt: 0,          r: 0,       u: null },
-        { type: 'data',     label: 'E. LESS: TITHE PERCENTAGES SENT TO HIGHER ORGANIZATIONS', amt: -158381823, r: -115.72, u: null },
-        { type: 'subtotal', label: 'NET TITHE RECEIVED',                                   amt: 136867070,  r: 99.18,   u: null },
-        { type: 'section',  label: 'USE OF TITHE' },
-        { type: 'data',     label: 'A. PASTORS, EVANGELISTS AND FRONT LINE WORKERS IN THE FIELD', amt: 0,    r: 0,       u: 0 },
-        { type: 'data',     label: "B. HEADQUARTERS' OPERATION",                           amt: 59357298,   r: 43.37,   u: 66.50 },
-        { type: 'data',     label: 'C. EDUCATION',                                         amt: null,       r: null,    u: null },
-        { type: 'deep',     label: 'C.1. ELEMENTARY EDUCATION',                            amt: 961314,     r: 0.70,    u: 1.08 },
-        { type: 'deep',     label: 'C.2. SECONDARY EDUCATION',                             amt: 0,          r: 0,       u: 0 },
-        { type: 'deep',     label: 'C.3. COLLEGE & UNIVERSITY EDUCATION',                  amt: 175000,     r: 0.13,    u: 0.20 },
-        { type: 'data',     label: 'D. DIRECT EVANGELISM',                                 amt: 4798062,    r: 3.51,    u: 5.38 },
-        { type: 'data',     label: 'E. MEDIA OUTREACH',                                    amt: 0,          r: 0,       u: 0 },
-        { type: 'data',     label: 'F. LITERATURE EVANGELISM',                             amt: 233602,     r: 0.17,    u: 0.26 },
-        { type: 'data',     label: 'G. RETIREMENT FUND CONTRIBUTION',                      amt: 7059773,    r: 5.16,    u: 7.91 },
-        { type: 'data',     label: 'H. OTHER USES',                                        amt: 0,          r: 0,       u: 0 },
-        { type: 'data',     label: 'I. APPROPRIATIONS MADE',                               amt: 16670024,   r: 12.18,   u: 18.68 },
-        { type: 'grand',    label: 'TOTAL TITHE USED',                                     amt: 89255072,   r: 65.21,   u: 100.00 },
-        { type: 'section',  label: 'TRANSFERS OF TITHE' },
-        { type: 'data',     label: 'I. TRANSFERS',                                         amt: 4789541,    r: 3.50,    u: null },
-        { type: 'subtotal', label: 'TOTAL TITHE TRANSFERRED',                              amt: 4789541,    r: 3.50,    u: null },
-        { type: 'grand',    label: 'NET TITHE EXCESS / (SHORTAGE) FUNDED FROM OTHER SOURCES', amt: 42822457, r: 30.47,  u: null },
-      ],
-    };
+    // ---- Accountability for the Use of Tithe (DB-backed: table tithe_accountability) ----
+    // Row layout shown for months that have no data yet (labels only, blank amounts).
+    const TITHE_ACCT_TEMPLATE = [
+      ['section', 'TITHE RECEIVED'],
+      ['data', 'A. TITHE RECEIVED FROM MEMBERS'],
+      ['data', 'B. TITHE PERCENTAGES RECEIVED FROM LOWER ORGANIZATIONS'],
+      ['data', 'C. TITHE APPROPRIATIONS RECEIVED FROM HIGHER ORGANIZATIONS'],
+      ['data', 'D. TITHE RECEIVED FROM ANY OTHER SOURCE'],
+      ['data', 'E. LESS: TITHE PERCENTAGES SENT TO HIGHER ORGANIZATIONS'],
+      ['subtotal', 'NET TITHE RECEIVED'],
+      ['section', 'USE OF TITHE'],
+      ['data', 'A. PASTORS, EVANGELISTS AND FRONT LINE WORKERS IN THE FIELD'],
+      ['data', "B. HEADQUARTERS' OPERATION"],
+      ['data', 'C. EDUCATION'],
+      ['deep', 'C.1. ELEMENTARY EDUCATION'],
+      ['deep', 'C.2. SECONDARY EDUCATION'],
+      ['deep', 'C.3. COLLEGE & UNIVERSITY EDUCATION'],
+      ['data', 'D. DIRECT EVANGELISM'],
+      ['data', 'E. MEDIA OUTREACH'],
+      ['data', 'F. LITERATURE EVANGELISM'],
+      ['data', 'G. RETIREMENT FUND CONTRIBUTION'],
+      ['data', 'H. OTHER USES'],
+      ['data', 'I. APPROPRIATIONS MADE'],
+      ['grand', 'TOTAL TITHE USED'],
+      ['section', 'TRANSFERS OF TITHE'],
+      ['data', 'I. TRANSFERS'],
+      ['subtotal', 'TOTAL TITHE TRANSFERRED'],
+      ['grand', 'NET TITHE EXCESS / (SHORTAGE) FUNDED FROM OTHER SOURCES']
+    ];
+    const titheAcctByMonth = new Array(12).fill(null);
 
     function fmtTaPct(v) {
       if (v === null || v === undefined) return '';
@@ -893,25 +892,36 @@
       return n < 0 ? '(' + abs + ')' : abs;
     }
 
-    function renderTitheAccountability() {
+    async function renderTitheAccountability() {
       const body = document.getElementById('taTableBody');
       if (!body) return;
       const mi = parseInt(document.getElementById('taMonthSelect').value);
       document.getElementById('taPeriodLabel').textContent = MONTHS[mi].toUpperCase() + ' ' + CURRENT_YEAR;
-      // Months without data show the labels with blank amounts (same as Cash Flow)
-      const rows = TITHE_ACCOUNTABILITY_BY_MONTH[mi] ||
-        TITHE_ACCOUNTABILITY_BY_MONTH[9].map(r => ({ type: r.type, label: r.label, amt: null, r: null, u: null }));
+      let rows = titheAcctByMonth[mi];
+      if (!rows) {
+        try {
+          rows = (await fetchTitheAccountability(CURRENT_YEAR, mi + 1)) || [];
+          titheAcctByMonth[mi] = rows;
+        } catch (err) {
+          console.error('Failed loading tithe accountability:', err);
+          rows = [];
+        }
+      }
+      if (!rows.length) {
+        rows = TITHE_ACCT_TEMPLATE.map(([t, l]) => ({ row_type: t, label: l, amount: null, pct_received: null, pct_used: null }));
+      }
       body.innerHTML = rows.map(r => {
-        if (r.type === 'section') return `<tr class="section-header"><td colspan="4">${r.label}</td></tr>`;
-        const a = fmtCfVal(r.amt), p = fmtTaPct(r.r), q = fmtTaPct(r.u);
-        const neg = (r.amt !== null && r.amt < 0) ? ' neg' : '';
-        if (r.type === 'grand') {
+        if (r.row_type === 'section') return `<tr class="section-header"><td colspan="4">${r.label}</td></tr>`;
+        const amt = (r.amount === null || r.amount === undefined) ? null : Number(r.amount);
+        const a = fmtCfVal(amt), p = fmtTaPct(r.pct_received), q = fmtTaPct(r.pct_used);
+        const neg = (amt !== null && amt < 0) ? ' neg' : '';
+        if (r.row_type === 'grand') {
           return `<tr class="total-row highlight"><td class="fs-label">${r.label}</td><td class="fs-amount center gold">${a}</td><td class="fs-amount center gold">${p}</td><td class="fs-amount center gold">${q}</td></tr>`;
         }
-        if (r.type === 'subtotal') {
+        if (r.row_type === 'subtotal') {
           return `<tr class="subtotal-row"><td class="fs-label">${r.label}</td><td class="fs-amount center${neg}">${a}</td><td class="fs-amount center">${p}</td><td class="fs-amount center">${q}</td></tr>`;
         }
-        const cls = r.type === 'deep' ? 'fs-label indent-deep' : 'fs-label indent';
+        const cls = r.row_type === 'deep' ? 'fs-label indent-deep' : 'fs-label indent';
         return `<tr><td class="${cls}">${r.label}</td><td class="fs-amount center${neg}">${a}</td><td class="fs-amount center">${p}</td><td class="fs-amount center">${q}</td></tr>`;
       }).join('');
     }
