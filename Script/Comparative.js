@@ -321,7 +321,7 @@ function yearAsOf(y) {
 function toggleYearlyView() {
   const btn = document.getElementById('yearlyBtn');
   const view = document.getElementById('yearlyView');
-  const rows = document.querySelectorAll('#overviewCard > .overview-charts-row:not(#yearlyView)');
+  const rows = document.querySelectorAll('#overviewCard > .overview-charts-row:not([id])');
   const showing = !view.classList.contains('hidden');
   if (showing) {
     view.classList.add('hidden');
@@ -331,6 +331,7 @@ function toggleYearlyView() {
     return;
   }
   rows.forEach(r => r.classList.add('hidden'));
+  resetNetView();
   view.classList.remove('hidden');
   btn.classList.add('active');
   btn.innerHTML = '&#8592; MONTHLY VIEW';
@@ -373,4 +374,68 @@ function closeYearlyModal() {
     modal.classList.add('hidden');
     document.getElementById('yearlyModalOverlay').classList.add('hidden');
   }, 250);
+}
+
+// ---- Net income vs operating expenses (source: Comparative graphs.xlsx) ----
+const NET_VS_OPEX = [
+  { y: '2020', n: 198533647, e: 152042057 },
+  { y: '2021', n: 241669636, e: 171417426 },
+  { y: '2022', n: 268939092, e: 175514522 },
+  { y: '2023', n: 275313644, e: 217260627 },
+  { y: '2024', n: 156357083, e: 151507120 },
+  { y: '2025', n: 155601735, e: 185002622 },
+  { y: 'Jan-Nov 2026', n: 134965133, e: 107560980 }
+];
+let netChart = null;
+
+function resetNetView() {
+  document.getElementById('netView').classList.add('hidden');
+  const b = document.getElementById('netBtn');
+  b.classList.remove('active');
+  b.innerHTML = '&#128200; NET INCOME VS OPERATING EXPENSES';
+}
+
+function showNetView() {
+  const view = document.getElementById('netView');
+  const btn = document.getElementById('netBtn');
+  const rows = document.querySelectorAll('#overviewCard > .overview-charts-row:not([id])');
+  const showing = !view.classList.contains('hidden');
+  if (showing) {
+    resetNetView();
+    rows.forEach(r => r.classList.remove('hidden'));
+    return;
+  }
+  rows.forEach(r => r.classList.add('hidden'));
+  document.getElementById('yearlyView').classList.add('hidden');
+  const yb = document.getElementById('yearlyBtn');
+  yb.classList.remove('active'); yb.innerHTML = '&#128200; YEARLY T&O 2019-2026';
+  view.classList.remove('hidden');
+  btn.classList.add('active');
+  btn.innerHTML = '&#8592; BACK TO MONTHLY VIEW';
+  document.getElementById('netBody').innerHTML = NET_VS_OPEX.map(r =>
+    `<tr><td class="month-cell">${r.y}</td><td class="cell-tithes">${fmt(r.n)}</td><td class="cell-offerings">${fmt(r.e)}</td></tr>`
+  ).join('');
+  if (netChart) return;
+  const tip = { callbacks: { label: ctx => ` ${ctx.dataset.label}: ₱${ctx.parsed.y.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})}` } };
+  netChart = new Chart(document.getElementById('netChart').getContext('2d'), {
+    type: 'line',
+    data: { labels: NET_VS_OPEX.map(r => r.y), datasets: [
+      { label: 'Tithe Income, Net', data: NET_VS_OPEX.map(r => r.n), borderColor: '#4f7cff', backgroundColor: '#4f7cff', pointRadius: 4, tension: 0 },
+      { label: 'Operating Expenses', data: NET_VS_OPEX.map(r => r.e), borderColor: '#f59e0b', backgroundColor: '#f59e0b', pointRadius: 4, tension: 0 } ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { title: { display: true, text: 'SwPUC Net Income Vs Operating Expenses', color: '#fff', font: { weight: '700', size: 13 } },
+                 legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { weight: '700', size: 11 } } }, tooltip: tip },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v >= 1000000 ? '₱' + (v/1000000).toFixed(0) + 'M' : '₱' + v, font: { weight: '700', size: 11 }, color: '#fff' }, grid: { color: 'rgba(255,255,255,0.3)' } },
+                x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { font: { weight: '700', size: 11 }, color: '#fff' } } } }
+  });
+}
+
+function toggleNetView() {
+  const card = document.getElementById('overviewCard');
+  if (card.classList.contains('hidden')) {
+    toggleMain();
+    setTimeout(showNetView, 450);
+  } else {
+    showNetView();
+  }
 }

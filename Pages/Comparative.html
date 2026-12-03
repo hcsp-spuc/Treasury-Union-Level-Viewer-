@@ -89,6 +89,16 @@
           </div>
           <div class="overview-chart-wrap yearly-chart-wrap"><canvas id="yearlyChart"></canvas></div>
         </div>
+        <div class="overview-charts-row hidden" id="netView">
+          <div class="yearly-table-wrap" style="cursor:default;">
+            <div class="yearly-title">SWPUC NET INCOME VS OPERATING EXPENSES</div>
+            <table class="summary-table yearly-table">
+              <thead><tr><th class="th-month">YEAR</th><th class="th-tithes">TITHE INCOME, NET</th><th class="th-offerings">OPERATING EXPENSES</th></tr></thead>
+              <tbody id="netBody"></tbody>
+            </table>
+          </div>
+          <div class="overview-chart-wrap yearly-chart-wrap"><canvas id="netChart"></canvas></div>
+        </div>
       </div>
 
       <!-- Right Col: Table + Legend -->
@@ -111,6 +121,7 @@
           <button class="btn-year-toggle" id="yearToggleBtn" onclick="toggleYear()">VIEW 2026 &#8594;</button>
         </div>
         <button class="btn-toggle-main" id="toggleMainBtn" onclick="toggleMain()">&#9660; VIEW ALL MONTHS</button>
+        <button class="btn-toggle-main" id="netBtn" onclick="toggleNetView()">&#128200; NET INCOME VS OPERATING EXPENSES</button>
         <div class="side-clock" id="sideClock"></div>
       </div>
 
