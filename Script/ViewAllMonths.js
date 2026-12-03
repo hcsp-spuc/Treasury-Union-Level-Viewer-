@@ -25,6 +25,7 @@ function initViewAllMonths(config) {
   let lineChart      = null;
   let pieChart       = null;
   let resetPieExplode = () => {};
+  let refreshPie      = () => {};   // update pie data; replays the explode animation if it is open
   let expandedWrap   = null;
   let activeFrom     = 0;
   let activeTo       = 11;
@@ -58,10 +59,7 @@ function initViewAllMonths(config) {
       lineChart.data.datasets[2].data = datasets[2].data.slice(from, to + 1);
       lineChart.update('active');
     }
-    if (pieChart) {
-      _updatePieData();
-      resetPieExplode(false);
-    }
+    refreshPie();
   }
 
   function resetMonthFilter() {
@@ -213,8 +211,7 @@ function initViewAllMonths(config) {
         yearToggle.querySelectorAll('button').forEach(b => {
           b.style.background = b.dataset.yr === yr ? 'rgba(79,124,255,0.75)' : 'rgba(255,255,255,0.1)';
         });
-        _updatePieData();
-        resetPieExplode(false);
+        refreshPie();
       });
       yearToggle.appendChild(btn);
     });
@@ -515,6 +512,13 @@ function initViewAllMonths(config) {
     }
 
     resetPieExplode = (animate = true) => setExplodeState(false, animate);
+    refreshPie = () => {
+      if (!pieChart) return;
+      const wasExploded = pieIsExploded;
+      if (wasExploded) setExplodeState(false, false);   // fold back instantly...
+      _updatePieData();                                  // ...swap the data (animated)...
+      if (wasExploded) setTimeout(() => setExplodeState(true), 120);   // ...and explode again
+    };
 
     wrap.addEventListener('click', e => {
       if (e.target.closest('.chart-close-btn')) return;
@@ -535,6 +539,12 @@ function initViewAllMonths(config) {
   // to the wrap would immediately re-expand the chart.
   document.getElementById('wrap-bar').addEventListener('click',  e => { if (e.target.closest('.chart-close-btn')) return; expandChart('wrap-bar'); });
   document.getElementById('wrap-line').addEventListener('click', e => { if (e.target.closest('.chart-close-btn')) return; expandChart('wrap-line'); });
+
+  // ── Click feedback: every button gives a quick press animation ──────────────
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && b.animate) b.animate([{ scale: 1 }, { scale: 0.9 }, { scale: 1 }], { duration: 220, easing: 'ease-out' });
+  });
 
   // ── Expose to inline HTML onclick attributes ─────────────────────────────────
   window.toggleMonthDropdown = () => document.getElementById('monthFilterDropdown').classList.toggle('hidden');
