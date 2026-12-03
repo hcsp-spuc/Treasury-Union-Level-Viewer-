@@ -849,6 +849,60 @@ main {
 }
 #tab-cashflow .spacer td { height: 10px; background: #f0f4ff !important; border: none !important; }
 
+/* ---- Tithe Accountability color theme (same look as Cash Flow) ---- */
+#tab-tithe .fs-table-scroll {
+  background: #fff;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 24px rgba(10,30,110,0.18);
+}
+#tab-tithe .fs-table { font-size: 0.73rem; }
+#tab-tithe .fs-th {
+  background: #0a1e6e; color: #f5a623; font-size: 0.68rem;
+  letter-spacing: 1.5px; padding: 10px 16px;
+  border-bottom: 3px solid #f5a623; text-transform: uppercase;
+}
+#tab-tithe .section-header td {
+  background: linear-gradient(90deg, rgba(245,166,35,0.38) 0%, rgba(245,166,35,0.18) 100%);
+  color: #0a1e6e;
+  font-family: 'Montserrat', sans-serif; font-weight: 900;
+  font-size: 0.72rem; letter-spacing: 2px; padding: 8px 16px;
+  border-left: 3px solid rgba(245,166,35,0.9);
+  border-top: 2px solid #d4c000;
+  border-bottom: 1px solid #d4c000;
+  border-right: none;
+  text-transform: uppercase;
+}
+#tab-tithe .fs-label.indent {
+  padding-left: 24px !important; font-weight: 600;
+  color: #1a237e; font-size: 0.7rem;
+}
+#tab-tithe .fs-label.indent-deep {
+  padding-left: 48px !important; font-weight: 600;
+  color: #1a237e; font-size: 0.7rem;
+}
+#tab-tithe tbody tr td { border-bottom: 1px solid #e8ecf4; border-right: 2px solid #b8c8f0; padding: 6px 16px; }
+#tab-tithe tbody tr:nth-child(even) td { background: #fafbff; }
+#tab-tithe tbody tr:hover td { background: #f0f4ff; transition: background 0.15s; }
+#tab-tithe .subtotal-row td {
+  background: #fce4ec; color: #880e4f;
+  font-family: 'Montserrat', sans-serif; font-weight: 800;
+  font-size: 0.71rem; letter-spacing: 0.5px;
+  border-top: 2px solid #f48fb1; border-bottom: 2px solid #f48fb1;
+  padding: 7px 16px; text-transform: uppercase;
+}
+#tab-tithe .total-row.highlight td {
+  background: #0a1e6e; color: #f5a623;
+  font-family: 'Montserrat', sans-serif; font-weight: 900;
+  font-size: 0.75rem; letter-spacing: 1px;
+  border-top: 3px solid #f5a623; border-bottom: 3px solid #f5a623;
+  border-right: none;
+  padding: 9px 16px; text-transform: uppercase;
+}
+#tab-tithe .total-row.highlight .fs-amount.gold {
+  color: #ffe600; font-size: 0.78rem;
+  text-shadow: 0 0 8px rgba(255,230,0,0.4);
+}
+
 /* ---- Financial Liquidity color theme ---- */
 #tab-equity .fs-table-scroll {
   background: #fff;

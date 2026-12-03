@@ -7,6 +7,7 @@
       await renderIncomeStatement();
       await renderCashFlow();
       await renderFinancialLiquidity();
+      renderTitheAccountability();
       await renderConferenceCard(mi);
       _rendering = false;
     }
@@ -16,6 +17,8 @@
       document.getElementById('isMonthSelect').value = mi;
       document.getElementById('cfMonthSelect').value = mi;
       document.getElementById('flMonthSelect').value = mi;
+      const ta = document.getElementById('taMonthSelect');
+      if (ta) ta.value = mi;
     }
 
     function switchTab(id, btn) {
@@ -769,6 +772,52 @@
         { type: 'data',     label: 'BEGINNING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',             v26: 207427824,  v25: 270535457 },
         { type: 'grand',    label: 'ENDING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',                v26: 215923729,  v25: 236217189 },
       ],
+      8: [ // September 2026
+        { type: 'section',  label: 'CASH FLOWS FROM OPERATING ACTIVITIES' },
+        { type: 'data',     label: 'INCREASE (DECREASE) IN NET ASSETS',                                           v26: 49876302,   v25: 22495619 },
+        { type: 'data',     label: 'ADJUSTMENTS TO ELIMINATE NON-CASH ITEMS AND RECLASSIFY NON-OPERATING ITEMS:', v26: null,       v25: null },
+        { type: 'data',     label: 'DEPRECIATION EXPENSE',                                                        v26: 4959300,    v25: 5133777 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN ACCOUNTS RECEIVABLE',                                  v26: -70065382,  v25: -16928032 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN INVENTORIES',                                          v26: -1011245,   v25: -900268 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN PREPAYMENTS AND OTHER CURRENT ASSETS',                 v26: 19875,      v25: null },
+        { type: 'data',     label: 'INCREASE (DECREASE) IN ACCOUNTS PAYABLE',                                     v26: -5345228,   v25: -47401796 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY OPERATING ACTIVITIES',                            v26: -21566379,  v25: -37600700 },
+        { type: 'section',  label: 'CASH FLOWS FROM INVESTING ACTIVITIES' },
+        { type: 'data',     label: 'PURCHASE OF PLANT ASSETS',                                                    v26: -980595,    v25: null },
+        { type: 'data',     label: 'PURCHASE OF PLANT WIP',                                                       v26: null,       v25: -2071741 },
+        { type: 'data',     label: 'NOTES RECEIVABLE ISSUED',                                                     v26: 2784001,    v25: 4133922 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY INVESTING ACTIVITIES',                            v26: 1803406,    v25: 2062182 },
+        { type: 'section',  label: 'CASH FLOWS FROM FINANCING ACTIVITIES' },
+        { type: 'data',     label: 'PRINCIPAL PAYMENTS MADE ON LONG-TERM DEBT',                                   v26: -379956,    v25: -12907142 },
+        { type: 'data',     label: 'PROCEEDS (PAYMENTS) FROM INTERFUND BORROWING',                                v26: null,       v25: 0 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY FINANCING ACTIVITIES',                            v26: -379956,    v25: -12907142 },
+        { type: 'grand',    label: 'NET INCREASE (DECREASE) IN CASH AND CASH EQUIVALENTS',                        v26: -20142928,  v25: -48445660 },
+        { type: 'data',     label: 'BEGINNING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',             v26: 207427824,  v25: 270535457 },
+        { type: 'grand',    label: 'ENDING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',                v26: 187284895,  v25: 222089797 },
+      ],
+      9: [ // October 2026
+        { type: 'section',  label: 'CASH FLOWS FROM OPERATING ACTIVITIES' },
+        { type: 'data',     label: 'INCREASE (DECREASE) IN NET ASSETS',                                           v26: 55183159,   v25: 23871859 },
+        { type: 'data',     label: 'ADJUSTMENTS TO ELIMINATE NON-CASH ITEMS AND RECLASSIFY NON-OPERATING ITEMS:', v26: null,       v25: null },
+        { type: 'data',     label: 'DEPRECIATION EXPENSE',                                                        v26: 5510333,    v25: 5704197 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN ACCOUNTS RECEIVABLE',                                  v26: -63481016,  v25: 8361726 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN INVENTORIES',                                          v26: -1032154,   v25: -842980 },
+        { type: 'data',     label: 'DECREASE (INCREASE) IN PREPAYMENTS AND OTHER CURRENT ASSETS',                 v26: 19875,      v25: null },
+        { type: 'data',     label: 'INCREASE (DECREASE) IN ACCOUNTS PAYABLE',                                     v26: -24400723,  v25: -68018667 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY OPERATING ACTIVITIES',                            v26: -28200526,  v25: -30923864 },
+        { type: 'section',  label: 'CASH FLOWS FROM INVESTING ACTIVITIES' },
+        { type: 'data',     label: 'PURCHASE OF PLANT ASSETS',                                                    v26: -1107733,   v25: null },
+        { type: 'data',     label: 'PURCHASE OF PLANT WIP',                                                       v26: null,       v25: -2116351 },
+        { type: 'data',     label: 'NOTES RECEIVABLE ISSUED',                                                     v26: 3176732,    v25: 5851603 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY INVESTING ACTIVITIES',                            v26: 2068999,    v25: 3735252 },
+        { type: 'section',  label: 'CASH FLOWS FROM FINANCING ACTIVITIES' },
+        { type: 'data',     label: 'PRINCIPAL PAYMENTS MADE ON LONG-TERM DEBT',                                   v26: -379956,    v25: -12907142 },
+        { type: 'data',     label: 'PROCEEDS (PAYMENTS) FROM INTERFUND BORROWING',                                v26: null,       v25: 0 },
+        { type: 'subtotal', label: 'NET CASH PROVIDED (USED) BY FINANCING ACTIVITIES',                            v26: -379956,    v25: -12907142 },
+        { type: 'grand',    label: 'NET INCREASE (DECREASE) IN CASH AND CASH EQUIVALENTS',                        v26: -26511483,  v25: -40095754 },
+        { type: 'data',     label: 'BEGINNING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',             v26: 207427824,  v25: 270535457 },
+        { type: 'grand',    label: 'ENDING CASH AND CASH EQUIVALENTS \u2014 INCLUDES AGENCY CASH',                v26: 180916341,  v25: 230439703 },
+      ],
     };
 
     function fmtCfVal(v) {
@@ -802,6 +851,69 @@
         return `<tr><td class="fs-label indent">${r.label}</td><td class="fs-amount center${neg26}">${v26}</td><td class="fs-amount center${neg25}">${v25}</td></tr>`;
       }).join('');
       alignCfColHeader();
+    }
+
+    // ---- Accountability for the Use of Tithe (hardcoded per month, index 0 = Jan) ----
+    // r = % of tithe received, u = % of tithe used; null renders blank.
+    const TITHE_ACCOUNTABILITY_BY_MONTH = {
+      9: [ // October 2026
+        { type: 'section',  label: 'TITHE RECEIVED' },
+        { type: 'data',     label: 'A. TITHE RECEIVED FROM MEMBERS',                       amt: 2083639,    r: 0.71,    u: null },
+        { type: 'data',     label: 'B. TITHE PERCENTAGES RECEIVED FROM LOWER ORGANIZATIONS', amt: 290973720, r: 212.60,  u: null },
+        { type: 'data',     label: 'C. TITHE APPROPRIATIONS RECEIVED FROM HIGHER ORGANIZATIONS', amt: 2191534, r: 1.60,  u: null },
+        { type: 'data',     label: 'D. TITHE RECEIVED FROM ANY OTHER SOURCE',              amt: 0,          r: 0,       u: null },
+        { type: 'data',     label: 'E. LESS: TITHE PERCENTAGES SENT TO HIGHER ORGANIZATIONS', amt: -158381823, r: -115.72, u: null },
+        { type: 'subtotal', label: 'NET TITHE RECEIVED',                                   amt: 136867070,  r: 99.18,   u: null },
+        { type: 'section',  label: 'USE OF TITHE' },
+        { type: 'data',     label: 'A. PASTORS, EVANGELISTS AND FRONT LINE WORKERS IN THE FIELD', amt: 0,    r: 0,       u: 0 },
+        { type: 'data',     label: "B. HEADQUARTERS' OPERATION",                           amt: 59357298,   r: 43.37,   u: 66.50 },
+        { type: 'data',     label: 'C. EDUCATION',                                         amt: null,       r: null,    u: null },
+        { type: 'deep',     label: 'C.1. ELEMENTARY EDUCATION',                            amt: 961314,     r: 0.70,    u: 1.08 },
+        { type: 'deep',     label: 'C.2. SECONDARY EDUCATION',                             amt: 0,          r: 0,       u: 0 },
+        { type: 'deep',     label: 'C.3. COLLEGE & UNIVERSITY EDUCATION',                  amt: 175000,     r: 0.13,    u: 0.20 },
+        { type: 'data',     label: 'D. DIRECT EVANGELISM',                                 amt: 4798062,    r: 3.51,    u: 5.38 },
+        { type: 'data',     label: 'E. MEDIA OUTREACH',                                    amt: 0,          r: 0,       u: 0 },
+        { type: 'data',     label: 'F. LITERATURE EVANGELISM',                             amt: 233602,     r: 0.17,    u: 0.26 },
+        { type: 'data',     label: 'G. RETIREMENT FUND CONTRIBUTION',                      amt: 7059773,    r: 5.16,    u: 7.91 },
+        { type: 'data',     label: 'H. OTHER USES',                                        amt: 0,          r: 0,       u: 0 },
+        { type: 'data',     label: 'I. APPROPRIATIONS MADE',                               amt: 16670024,   r: 12.18,   u: 18.68 },
+        { type: 'grand',    label: 'TOTAL TITHE USED',                                     amt: 89255072,   r: 65.21,   u: 100.00 },
+        { type: 'section',  label: 'TRANSFERS OF TITHE' },
+        { type: 'data',     label: 'I. TRANSFERS',                                         amt: 4789541,    r: 3.50,    u: null },
+        { type: 'subtotal', label: 'TOTAL TITHE TRANSFERRED',                              amt: 4789541,    r: 3.50,    u: null },
+        { type: 'grand',    label: 'NET TITHE EXCESS / (SHORTAGE) FUNDED FROM OTHER SOURCES', amt: 42822457, r: 30.47,  u: null },
+      ],
+    };
+
+    function fmtTaPct(v) {
+      if (v === null || v === undefined) return '';
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '';
+      const abs = Math.abs(n).toFixed(2) + '%';
+      return n < 0 ? '(' + abs + ')' : abs;
+    }
+
+    function renderTitheAccountability() {
+      const body = document.getElementById('taTableBody');
+      if (!body) return;
+      const mi = parseInt(document.getElementById('taMonthSelect').value);
+      document.getElementById('taPeriodLabel').textContent = MONTHS[mi].toUpperCase() + ' ' + CURRENT_YEAR;
+      // Months without data show the labels with blank amounts (same as Cash Flow)
+      const rows = TITHE_ACCOUNTABILITY_BY_MONTH[mi] ||
+        TITHE_ACCOUNTABILITY_BY_MONTH[9].map(r => ({ type: r.type, label: r.label, amt: null, r: null, u: null }));
+      body.innerHTML = rows.map(r => {
+        if (r.type === 'section') return `<tr class="section-header"><td colspan="4">${r.label}</td></tr>`;
+        const a = fmtCfVal(r.amt), p = fmtTaPct(r.r), q = fmtTaPct(r.u);
+        const neg = (r.amt !== null && r.amt < 0) ? ' neg' : '';
+        if (r.type === 'grand') {
+          return `<tr class="total-row highlight"><td class="fs-label">${r.label}</td><td class="fs-amount center gold">${a}</td><td class="fs-amount center gold">${p}</td><td class="fs-amount center gold">${q}</td></tr>`;
+        }
+        if (r.type === 'subtotal') {
+          return `<tr class="subtotal-row"><td class="fs-label">${r.label}</td><td class="fs-amount center${neg}">${a}</td><td class="fs-amount center">${p}</td><td class="fs-amount center">${q}</td></tr>`;
+        }
+        const cls = r.type === 'deep' ? 'fs-label indent-deep' : 'fs-label indent';
+        return `<tr><td class="${cls}">${r.label}</td><td class="fs-amount center${neg}">${a}</td><td class="fs-amount center">${p}</td><td class="fs-amount center">${q}</td></tr>`;
+      }).join('');
     }
 
     function alignCfColHeader() {

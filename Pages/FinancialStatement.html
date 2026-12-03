@@ -39,6 +39,7 @@
           <button class="tab-btn" onclick="switchTab('income', this)">INCOME STATEMENT</button>
           <button class="tab-btn" onclick="switchTab('cashflow', this)">CASH FLOW</button>
           <button class="tab-btn" onclick="switchTab('equity', this)">FINANCIAL INDICATOR</button>
+          <button class="tab-btn" onclick="switchTab('tithe', this)">TITHE ACCOUNTABILITY</button>
         </div>
 
         <!-- INCOME STATEMENT -->
@@ -201,6 +202,39 @@
                   </tr>
                 </thead>
                 <tbody id="flTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TITHE ACCOUNTABILITY -->
+        <div class="fs-panel" id="tab-tithe">
+          <div class="fs-panel-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="fs-panel-title">ACCOUNTABILITY FOR THE USE OF TITHE</span>
+              <span class="fs-panel-period" id="taPeriodLabel">JANUARY 2026</span>
+            </div>
+            <div class="bs-month-wrap">
+              <select class="bs-month-select" id="taMonthSelect" onchange="renderAll(parseInt(this.value))">
+                <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+                <option value="3">April</option><option value="4">May</option><option value="5">June</option>
+                <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+                <option value="9">October</option><option value="10">November</option><option value="11">December</option>
+              </select>
+            </div>
+          </div>
+          <div class="bs-zoom-outer">
+            <div class="fs-table-scroll" id="taTableScroll">
+              <table class="fs-table" id="taTable">
+                <thead>
+                  <tr>
+                    <th class="fs-th"></th>
+                    <th class="fs-th center">AMOUNT</th>
+                    <th class="fs-th center">% OF TITHE RECEIVED</th>
+                    <th class="fs-th center">% OF TITHE USED</th>
+                  </tr>
+                </thead>
+                <tbody id="taTableBody"></tbody>
               </table>
             </div>
           </div>
