@@ -240,6 +240,14 @@ async function fetchTitheAccountability(year, month) {
   );
 }
 
+// ─── YEARLY COMPARATIVE (Comparative page) ────────────────────────────────────
+async function fetchYearlyComparative() {
+  return supabaseRequest(`${SUPABASE_URL}/rest/v1/yearly_comparative?order=year.asc`);
+}
+async function fetchNetIncomeVsOpex() {
+  return supabaseRequest(`${SUPABASE_URL}/rest/v1/net_income_vs_opex?order=sort_order.asc`);
+}
+
 // ─── MONTHLY REPORT ───────────────────────────────────────────────────────────
 async function fetchMonthlyReport(year, month) {
   return supabaseRequest(

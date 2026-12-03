@@ -289,7 +289,7 @@ function toggleMain() {
 }
 
 // ---- Yearly T&O comparative 2019-2026 (source: Comparative graphs.xlsx) ----
-const YEARLY_TO = [
+let YEARLY_TO = [
   { y: 2019, t: 1067831503.27, o: 198564097.53 },
   { y: 2020, t: 1040191992.07, o: 192038056.40 },
   { y: 2021, t: 1271886164.78, o: 237976257.53 },
@@ -379,7 +379,7 @@ function closeYearlyModal() {
 }
 
 // ---- Net income vs operating expenses (source: Comparative graphs.xlsx) ----
-const NET_VS_OPEX = [
+let NET_VS_OPEX = [
   { y: '2020', n: 198533647, e: 152042057 },
   { y: '2021', n: 241669636, e: 171417426 },
   { y: '2022', n: 268939092, e: 175514522 },
@@ -510,3 +510,13 @@ function closeChartModal() {
     if (modalChart) { modalChart.destroy(); modalChart = null; }
   }, 250);
 }
+
+// Replace the built-in figures with the ones stored in Supabase (edited from the admin portal).
+// If the tables are missing or empty the built-in figures above stay in use.
+(async function loadYearlyFromDb() {
+  try {
+    const [y, n] = await Promise.all([fetchYearlyComparative(), fetchNetIncomeVsOpex()]);
+    if (Array.isArray(y) && y.length) YEARLY_TO = y.map(r => ({ y: Number(r.year), t: Number(r.tithes), o: Number(r.offerings) }));
+    if (Array.isArray(n) && n.length) NET_VS_OPEX = n.map(r => ({ y: r.label, n: Number(r.tithe_income_net), e: Number(r.operating_expenses) }));
+  } catch (e) { /* keep built-in figures */ }
+})();
