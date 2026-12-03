@@ -393,7 +393,6 @@ function initViewAllMonths(config) {
     const centerLabelPlugin = {
       id: 'centerLabel',
       afterDraw(chart) {
-        if (explodeProgress > 0.12) return;
         const { ctx: c, chartArea } = chart;
         if (!chartArea) return;
         const cx    = (chartArea.left + chartArea.right) / 2;
@@ -532,8 +531,10 @@ function initViewAllMonths(config) {
   }
 
   // ── Wire up bar & line wrap clicks ──────────────────────────────────────────
-  document.getElementById('wrap-bar').addEventListener('click',  () => expandChart('wrap-bar'));
-  document.getElementById('wrap-line').addEventListener('click', () => expandChart('wrap-line'));
+  // Ignore clicks on the X button: it already collapses, and letting the click bubble
+  // to the wrap would immediately re-expand the chart.
+  document.getElementById('wrap-bar').addEventListener('click',  e => { if (e.target.closest('.chart-close-btn')) return; expandChart('wrap-bar'); });
+  document.getElementById('wrap-line').addEventListener('click', e => { if (e.target.closest('.chart-close-btn')) return; expandChart('wrap-line'); });
 
   // ── Expose to inline HTML onclick attributes ─────────────────────────────────
   window.toggleMonthDropdown = () => document.getElementById('monthFilterDropdown').classList.toggle('hidden');
