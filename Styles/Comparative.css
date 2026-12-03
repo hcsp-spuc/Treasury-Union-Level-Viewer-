@@ -698,3 +698,9 @@ footer {
 .yr-asof { font-size: 0.55rem; font-weight: 600; color: #64748b; margin-top: 1px; }
 #netBtn { margin-top: 8px; }
 #netBtn.active { background: #f59e0b; color: #0a1e6e; }
+
+/* chart tiles: same hover as the tables, click to expand */
+.yearly-chart-wrap { cursor: pointer; transition: box-shadow 0.2s, transform 0.2s; }
+.yearly-chart-wrap:hover { box-shadow: 0 6px 24px rgba(245,166,35,0.35), 0 0 0 2px #f59e0b; transform: translateY(-2px); }
+.chart-modal-body { position: relative; height: 70vh; padding: 16px; background: linear-gradient(135deg, #0a1e6e, #1a3aa8); }
+.chart-modal-body canvas { width: 100% !important; height: 100% !important; }

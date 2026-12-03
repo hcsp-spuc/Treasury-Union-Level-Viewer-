@@ -87,7 +87,7 @@
               <tbody id="yearlyBody"></tbody>
             </table>
           </div>
-          <div class="overview-chart-wrap yearly-chart-wrap"><canvas id="yearlyChart"></canvas></div>
+          <div class="overview-chart-wrap yearly-chart-wrap" onclick="openChartModal('yearly')"><canvas id="yearlyChart"></canvas></div>
         </div>
         <div class="overview-charts-row hidden" id="netView">
           <div class="yearly-table-wrap" onclick="openNetModal()">
@@ -97,7 +97,7 @@
               <tbody id="netBody"></tbody>
             </table>
           </div>
-          <div class="overview-chart-wrap yearly-chart-wrap"><canvas id="netChart"></canvas></div>
+          <div class="overview-chart-wrap yearly-chart-wrap" onclick="openChartModal('net')"><canvas id="netChart"></canvas></div>
         </div>
       </div>
 
@@ -215,6 +215,16 @@
         <tbody id="netModalBody"></tbody>
       </table>
     </div>
+  </div>
+
+  <!-- Chart Modal -->
+  <div class="table-modal-overlay hidden" id="chartModalOverlay" onclick="closeChartModal()"></div>
+  <div class="table-modal hidden" id="chartModal">
+    <div class="table-modal-header">
+      <span class="table-modal-title" id="chartModalTitle"></span>
+      <button class="table-modal-close" onclick="closeChartModal()">&#10005;</button>
+    </div>
+    <div class="table-modal-body chart-modal-body"><canvas id="chartModalCanvas"></canvas></div>
   </div>
 
   <script src="../Script/Comparative.js"></script>

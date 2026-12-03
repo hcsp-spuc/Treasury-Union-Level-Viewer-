@@ -469,3 +469,44 @@ function closeNetModal() {
     document.getElementById('netModalOverlay').classList.add('hidden');
   }, 250);
 }
+
+// ---- Expand a chart into a popup ----
+let modalChart = null;
+function openChartModal(kind) {
+  let labels, series, title;
+  if (kind === 'yearly') {
+    const d = yearlyRows();
+    labels = d.map(r => String(r.y));
+    series = [['Tithes', d.map(r => r.t), '#4f7cff'], ['Offerings', d.map(r => r.o), '#f59e0b']];
+    title = 'SWPUC T&O COMPARATIVE 2019-2026';
+  } else {
+    labels = NET_VS_OPEX.map(r => r.y);
+    series = [['Tithe Income, Net', NET_VS_OPEX.map(r => r.n), '#4f7cff'], ['Operating Expenses', NET_VS_OPEX.map(r => r.e), '#f59e0b']];
+    title = 'SWPUC NET INCOME VS OPERATING EXPENSES';
+  }
+  document.getElementById('chartModalTitle').textContent = title;
+  document.getElementById('chartModalOverlay').classList.remove('hidden');
+  const modal = document.getElementById('chartModal');
+  modal.classList.remove('hidden');
+  modal.style.animation = 'tableModalIn 0.35s cubic-bezier(0.4,0,0.2,1) forwards';
+  if (modalChart) { modalChart.destroy(); modalChart = null; }
+  const tip = { callbacks: { label: ctx => ` ${ctx.dataset.label}: ₱${ctx.parsed.y.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})}` } };
+  modalChart = new Chart(document.getElementById('chartModalCanvas').getContext('2d'), {
+    type: 'line',
+    data: { labels, datasets: series.map(s => ({ label: s[0], data: s[1], borderColor: s[2], backgroundColor: s[2], pointRadius: 5, tension: 0 })) },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { weight: '700', size: 13 } } }, tooltip: tip },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v >= 1000000 ? '₱' + (v/1000000).toFixed(0) + 'M' : '₱' + v, font: { weight: '700', size: 12 }, color: '#fff' }, grid: { color: 'rgba(255,255,255,0.3)' } },
+                x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { font: { weight: '700', size: 12 }, color: '#fff' } } } }
+  });
+}
+
+function closeChartModal() {
+  const modal = document.getElementById('chartModal');
+  modal.style.animation = 'tableModalOut 0.25s ease forwards';
+  setTimeout(() => {
+    modal.classList.add('hidden');
+    document.getElementById('chartModalOverlay').classList.add('hidden');
+    if (modalChart) { modalChart.destroy(); modalChart = null; }
+  }, 250);
+}
