@@ -309,6 +309,15 @@ function yearlyRows() {
   });
 }
 
+const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+// "(as of October)" for the current year when it is not complete yet
+function yearAsOf(y) {
+  if (y !== _CY) return '';
+  let last = -1;
+  dataTithes2026.forEach((v, i) => { if (v) last = i; });
+  return (last >= 0 && last < 11) ? `<div class="yr-asof">(as of ${MONTH_FULL[last]})</div>` : '';
+}
+
 function toggleYearlyView() {
   const btn = document.getElementById('yearlyBtn');
   const view = document.getElementById('yearlyView');
@@ -327,7 +336,7 @@ function toggleYearlyView() {
   btn.innerHTML = '&#8592; MONTHLY VIEW';
   const data = yearlyRows();
   document.getElementById('yearlyBody').innerHTML = data.map(r =>
-    `<tr><td class="month-cell">${r.y}</td><td class="cell-tithes">${fmt(r.t)}</td><td class="cell-offerings">${fmt(r.o)}</td></tr>`
+    `<tr><td class="month-cell">${r.y}${yearAsOf(r.y)}</td><td class="cell-tithes">${fmt(r.t)}</td><td class="cell-offerings">${fmt(r.o)}</td></tr>`
   ).join('');
   const labels = data.map(r => String(r.y));
   const tip = { callbacks: { label: ctx => ` ${ctx.dataset.label}: ₱${ctx.parsed.y.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})}` } };
