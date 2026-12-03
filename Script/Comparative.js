@@ -285,3 +285,63 @@ function toggleMain() {
     }, 300);
   }
 }
+
+// ---- Yearly T&O comparative 2019-2026 (source: Comparative graphs.xlsx) ----
+const YEARLY_TO = [
+  { y: 2019, t: 1067831503.27, o: 198564097.53 },
+  { y: 2020, t: 1040191992.07, o: 192038056.40 },
+  { y: 2021, t: 1271886164.78, o: 237976257.53 },
+  { y: 2022, t: 1412287889.91, o: 306175617.42 },
+  { y: 2023, t: 1468323322.46, o: 508829192.87 },
+  { y: 2024, t: 834482736.57,  o: 347936265.93 },
+  { y: 2025, t: 869665586.41,  o: 350532660.93 },
+  { y: 2026, t: 740053251.43,  o: 287658968.63 }
+];
+let yearlyChart = null;
+
+function yearlyRows() {
+  // 2025 / 2026 follow the live monthly data once loaded
+  const sum = a => a.reduce((s, v) => s + (v || 0), 0);
+  return YEARLY_TO.map(r => {
+    const live = r.y === 2025 ? [dataTithes2025, dataOfferings2025] : r.y === 2026 ? [dataTithes2026, dataOfferings2026] : null;
+    if (live && sum(live[0]) > 0) return { y: r.y, t: sum(live[0]), o: sum(live[1]) };
+    return r;
+  });
+}
+
+function toggleYearlyView() {
+  const btn = document.getElementById('yearlyBtn');
+  const view = document.getElementById('yearlyView');
+  const rows = document.querySelectorAll('#overviewCard > .overview-charts-row:not(#yearlyView)');
+  const showing = !view.classList.contains('hidden');
+  if (showing) {
+    view.classList.add('hidden');
+    rows.forEach(r => r.classList.remove('hidden'));
+    btn.classList.remove('active');
+    btn.innerHTML = '&#128200; YEARLY T&O 2019-2026';
+    return;
+  }
+  rows.forEach(r => r.classList.add('hidden'));
+  view.classList.remove('hidden');
+  btn.classList.add('active');
+  btn.innerHTML = '&#8592; MONTHLY VIEW';
+  const data = yearlyRows();
+  document.getElementById('yearlyBody').innerHTML = data.map(r =>
+    `<tr><td class="month-cell">${r.y}</td><td class="cell-tithes">${fmt(r.t)}</td><td class="cell-offerings">${fmt(r.o)}</td></tr>`
+  ).join('');
+  const labels = data.map(r => String(r.y));
+  const tip = { callbacks: { label: ctx => ` ${ctx.dataset.label}: ₱${ctx.parsed.y.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})}` } };
+  const ds = [
+    { label: 'Tithes', data: data.map(r => r.t), borderColor: '#4f7cff', backgroundColor: '#4f7cff', pointRadius: 4, tension: 0 },
+    { label: 'Offerings', data: data.map(r => r.o), borderColor: '#f59e0b', backgroundColor: '#f59e0b', pointRadius: 4, tension: 0 }
+  ];
+  if (yearlyChart) { yearlyChart.data.labels = labels; yearlyChart.data.datasets.forEach((d, i) => d.data = ds[i].data); yearlyChart.update(); return; }
+  yearlyChart = new Chart(document.getElementById('yearlyChart').getContext('2d'), {
+    type: 'line', data: { labels, datasets: ds },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { title: { display: true, text: 'SWPUC T&O Comparative 2019-2026', color: '#fff', font: { weight: '700', size: 13 } },
+                 legend: { display: true, position: 'bottom', labels: { color: '#fff', font: { weight: '700', size: 11 } } }, tooltip: tip },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v >= 1000000 ? '₱' + (v/1000000).toFixed(0) + 'M' : '₱' + v, font: { weight: '700', size: 11 }, color: '#fff' }, grid: { color: 'rgba(255,255,255,0.3)' } },
+                x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { font: { weight: '700', size: 11 }, color: '#fff' } } } }
+  });
+}

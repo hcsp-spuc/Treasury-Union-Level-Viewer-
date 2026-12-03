@@ -73,10 +73,21 @@
             </div>
             <span class="filter-active-pill hidden" id="filterActivePill"></span>
           </div>
+          <button class="btn-month-filter btn-yearly" id="yearlyBtn" onclick="toggleYearlyView()">&#128200; YEARLY T&amp;O 2019-2026</button>
         </div>
         <div class="overview-charts-row">
           <div class="overview-chart-wrap"><canvas id="overviewChart"></canvas></div>
           <div class="overview-chart-wrap"><canvas id="lineChart"></canvas></div>
+        </div>
+        <div class="overview-charts-row hidden" id="yearlyView">
+          <div class="yearly-table-wrap">
+            <div class="yearly-title">SWPUC T&amp;O COMPARATIVE 2019-2026</div>
+            <table class="summary-table yearly-table">
+              <thead><tr><th class="th-month">YEAR</th><th class="th-tithes">TITHES</th><th class="th-offerings">OFFERINGS</th></tr></thead>
+              <tbody id="yearlyBody"></tbody>
+            </table>
+          </div>
+          <div class="overview-chart-wrap yearly-chart-wrap"><canvas id="yearlyChart"></canvas></div>
         </div>
       </div>
 
