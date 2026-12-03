@@ -354,3 +354,23 @@ function toggleYearlyView() {
                 x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { font: { weight: '700', size: 11 }, color: '#fff' } } } }
   });
 }
+
+function openYearlyModal() {
+  const data = yearlyRows();
+  document.getElementById('yearlyModalBody').innerHTML = data.map(r =>
+    `<tr><td class="month-cell">${r.y}${yearAsOf(r.y)}</td><td class="cell-tithes">${fmt(r.t)}</td><td class="cell-offerings">${fmt(r.o)}</td><td class="cell-total">${fmt(r.t + r.o)}</td></tr>`
+  ).join('');
+  document.getElementById('yearlyModalOverlay').classList.remove('hidden');
+  const modal = document.getElementById('yearlyModal');
+  modal.classList.remove('hidden');
+  modal.style.animation = 'tableModalIn 0.35s cubic-bezier(0.4,0,0.2,1) forwards';
+}
+
+function closeYearlyModal() {
+  const modal = document.getElementById('yearlyModal');
+  modal.style.animation = 'tableModalOut 0.25s ease forwards';
+  setTimeout(() => {
+    modal.classList.add('hidden');
+    document.getElementById('yearlyModalOverlay').classList.add('hidden');
+  }, 250);
+}

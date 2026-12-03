@@ -80,7 +80,7 @@
           <div class="overview-chart-wrap"><canvas id="lineChart"></canvas></div>
         </div>
         <div class="overview-charts-row hidden" id="yearlyView">
-          <div class="yearly-table-wrap">
+          <div class="yearly-table-wrap" onclick="openYearlyModal()" title="Click to expand" style="cursor:pointer;">
             <div class="yearly-title">SWPUC T&amp;O COMPARATIVE 2019-2026</div>
             <table class="summary-table yearly-table">
               <thead><tr><th class="th-month">YEAR</th><th class="th-tithes">TITHES</th><th class="th-offerings">OFFERINGS</th></tr></thead>
@@ -172,6 +172,21 @@
           </tr>
         </thead>
         <tbody id="modalSummaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Yearly Table Modal -->
+  <div class="table-modal-overlay hidden" id="yearlyModalOverlay" onclick="closeYearlyModal()"></div>
+  <div class="table-modal hidden" id="yearlyModal">
+    <div class="table-modal-header">
+      <span class="table-modal-title">SWPUC T&amp;O COMPARATIVE 2019-2026</span>
+      <button class="table-modal-close" onclick="closeYearlyModal()">&#10005;</button>
+    </div>
+    <div class="table-modal-body">
+      <table class="summary-table table-modal-table">
+        <thead><tr><th class="th-month">YEAR</th><th class="th-tithes">TITHES</th><th class="th-offerings">OFFERINGS</th><th class="th-total">TOTAL</th></tr></thead>
+        <tbody id="yearlyModalBody"></tbody>
       </table>
     </div>
   </div>
