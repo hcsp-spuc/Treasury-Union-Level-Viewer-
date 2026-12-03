@@ -686,7 +686,10 @@ footer {
 }
 .yearly-table-wrap:hover {
   box-shadow: 0 6px 24px rgba(245,166,35,0.35), 0 0 0 2px #f59e0b;
+  transform: translateY(-2px);
 }
+/* let the glow/lift show instead of being clipped by the row */
+#yearlyView, #netView { overflow: visible; padding: 4px 0; }
 .yearly-title { text-align: center; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.72rem; color: #0a1e6e; margin-bottom: 8px; letter-spacing: 1px; }
 .yearly-table td { font-size: 0.72rem; padding: 6px; }
 .yearly-chart-wrap { position: relative; }
