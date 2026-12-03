@@ -327,7 +327,7 @@ function toggleYearlyView() {
     view.classList.add('hidden');
     rows.forEach(r => r.classList.remove('hidden'));
     btn.classList.remove('active');
-    btn.innerHTML = '&#128200; YEARLY T&O 2019-2026';
+    btn.innerHTML = 'YEARLY T&O 2019-2026';
     return;
   }
   rows.forEach(r => r.classList.add('hidden'));
@@ -392,7 +392,7 @@ function resetNetView() {
   document.getElementById('netView').classList.add('hidden');
   const b = document.getElementById('netBtn');
   b.classList.remove('active');
-  b.innerHTML = '&#128200; NET INCOME VS OPERATING EXPENSES';
+  b.innerHTML = 'NET INCOME VS OPERATING EXPENSES';
 }
 
 function showNetView() {
@@ -408,7 +408,7 @@ function showNetView() {
   rows.forEach(r => r.classList.add('hidden'));
   document.getElementById('yearlyView').classList.add('hidden');
   const yb = document.getElementById('yearlyBtn');
-  yb.classList.remove('active'); yb.innerHTML = '&#128200; YEARLY T&O 2019-2026';
+  yb.classList.remove('active'); yb.innerHTML = 'YEARLY T&O 2019-2026';
   view.classList.remove('hidden');
   btn.classList.add('active');
   btn.innerHTML = '&#8592; BACK TO MONTHLY VIEW';
