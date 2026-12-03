@@ -679,9 +679,14 @@ footer {
 .overview-charts-row.hidden { display: none; }
 .btn-yearly.active { background: #f59e0b; border-color: #f59e0b; color: #0a1e6e; }
 .yearly-table-wrap {
-  flex: 0 0 360px; background: rgba(255,255,255,0.95); border-radius: 10px;
-  padding: 10px; overflow: auto; align-self: flex-start; max-height: 100%;
+  flex: 0 0 auto; background: rgba(255,255,255,0.95); border-radius: 10px;
+  padding: 10px; overflow: visible; align-self: flex-start;
   box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  cursor: pointer; transition: box-shadow 0.2s, transform 0.2s;
+}
+.yearly-table-wrap:hover {
+  box-shadow: 0 6px 24px rgba(245,166,35,0.35), 0 0 0 2px #f59e0b;
+  transform: translateY(-2px);
 }
 .yearly-title { text-align: center; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.72rem; color: #0a1e6e; margin-bottom: 8px; letter-spacing: 1px; }
 .yearly-table td { font-size: 0.72rem; padding: 6px; }

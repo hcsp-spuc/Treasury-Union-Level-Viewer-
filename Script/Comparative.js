@@ -450,3 +450,22 @@ function resetExtraViews() {
   resetNetView();
   document.querySelectorAll('#overviewCard > .overview-charts-row:not([id])').forEach(r => r.classList.remove('hidden'));
 }
+
+function openNetModal() {
+  document.getElementById('netModalBody').innerHTML = NET_VS_OPEX.map(r =>
+    `<tr><td class="month-cell">${r.y}</td><td class="cell-tithes">${fmt(r.n)}</td><td class="cell-offerings">${fmt(r.e)}</td></tr>`
+  ).join('');
+  document.getElementById('netModalOverlay').classList.remove('hidden');
+  const modal = document.getElementById('netModal');
+  modal.classList.remove('hidden');
+  modal.style.animation = 'tableModalIn 0.35s cubic-bezier(0.4,0,0.2,1) forwards';
+}
+
+function closeNetModal() {
+  const modal = document.getElementById('netModal');
+  modal.style.animation = 'tableModalOut 0.25s ease forwards';
+  setTimeout(() => {
+    modal.classList.add('hidden');
+    document.getElementById('netModalOverlay').classList.add('hidden');
+  }, 250);
+}
