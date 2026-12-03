@@ -1,14 +1,24 @@
-// ─── DATABASE: tithes, offerings, financial data ──────────────────────────────
+// ─── MISSIONS DB (project "Treasury Datas"): mission tithes & offerings ───────
+// Union reads (and approves) mission data here.
 const SUPABASE_URL = 'https://uuxzqpppblrwamevdbbl.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1eHpxcHBwYmxyd2FtZXZkYmJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMTY0MTUsImV4cCI6MjA5NTg5MjQxNX0.5krTDKSbqZE_4Tq5HztObDcqMASTltg_lNGZzK33dLQ';
 
-// ─── DATABASE: users (login / settings) ───────────────────────────────────────
-const USERS_URL = 'https://sdutjkcoxogtjqqgqlxf.supabase.co';
-const USERS_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkdXRqa2NveG9ndGpxcWdxbHhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMTY3NTMsImV4cCI6MjA5NTg5Mjc1M30.6PaWS2ODNMrBQQSC4T93LZdXDKerPc1FAXD9sD3Mkpc';
+// ─── UNION DB (project "Treasury User"): union financial data + union users ────
+const UNION_URL = 'https://sdutjkcoxogtjqqgqlxf.supabase.co';
+const UNION_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkdXRqa2NveG9ndGpxcWdxbHhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMTY3NTMsImV4cCI6MjA5NTg5Mjc1M30.6PaWS2ODNMrBQQSC4T93LZdXDKerPc1FAXD9sD3Mkpc';
+
+// Union users (login / settings) are in the Union DB.
+const USERS_URL = UNION_URL;
+const USERS_KEY = UNION_KEY;
 
 const HEADERS = {
   'apikey': SUPABASE_KEY,
   'Authorization': `Bearer ${SUPABASE_KEY}`
+};
+
+const UNION_HEADERS = {
+  'apikey': UNION_KEY,
+  'Authorization': `Bearer ${UNION_KEY}`
 };
 
 const USERS_HEADERS = {
@@ -34,7 +44,7 @@ async function supabaseRequest(url, options = {}) {
   const idempotencyKey = generateIdempotencyKey(method, url, options.body);
 
   const headers = {
-    ...HEADERS,
+    ...(url.startsWith(UNION_URL) ? UNION_HEADERS : HEADERS),
     'Content-Type': 'application/json',
     ...(options.headers || {}),
     ...(isWrite ? { 'Idempotency-Key': idempotencyKey } : {})
@@ -93,25 +103,25 @@ async function fetchOfferingsByCode(code) {
 // ─── DUP TABLES (dup-tithes, dup-offerings, dup-mission) ─────────────────────
 async function fetchDupTithes() {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup_tithes?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${UNION_URL}/rest/v1/dup_tithes?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
 async function fetchDupOfferings() {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup_offerings?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${UNION_URL}/rest/v1/dup_offerings?status=eq.confirmed&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
 async function fetchDupTithesByCode(code) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup_tithes?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${UNION_URL}/rest/v1/dup_tithes?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
 async function fetchDupOfferingsByCode(code) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/dup_offerings?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
+    `${UNION_URL}/rest/v1/dup_offerings?status=eq.confirmed&mission_code=eq.${code}&select=year,month,amount,budget,mission_code&order=year.asc,month.asc`
   );
 }
 
@@ -179,79 +189,79 @@ function onLayoutReady(cb) {
 // ─── BALANCE SHEET ────────────────────────────────────────────────────────────
 async function fetchBalanceSheet(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/balance_sheet?year=eq.${year}&month=eq.${month}&limit=1`
+    `${UNION_URL}/rest/v1/balance_sheet?year=eq.${year}&month=eq.${month}&limit=1`
   );
 }
 
 async function fetchBalanceSheetNoteCash(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/balance_sheet_note_cash?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/balance_sheet_note_cash?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
   );
 }
 
 async function fetchBalanceSheetNoteAr(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/balance_sheet_note_ar?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/balance_sheet_note_ar?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
   );
 }
 
 async function fetchBalanceSheetNoteArEntities(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/balance_sheet_note_ar_sda?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/balance_sheet_note_ar_sda?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
   );
 }
 
 async function fetchBalanceSheetNoteAp(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/balance_sheet_note_ap?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/balance_sheet_note_ap?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
   );
 }
 
 async function fetchBalanceSheetNoteApEntities(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/balance_sheet_note_ap_sda?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/balance_sheet_note_ap_sda?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
   );
 }
 
 // ─── INCOME STATEMENT ─────────────────────────────────────────────────────────
 async function fetchIncomeStatementLines(reportYear, reportMonth) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/income_statement_lines?report_year=eq.${reportYear}&report_month=eq.${reportMonth}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/income_statement_lines?report_year=eq.${reportYear}&report_month=eq.${reportMonth}&order=sort_order.asc`
   );
 }
 
 async function fetchIncomeStatementBudgets(reportYear, reportMonth) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/income_statement_budgets?select=budget_year,budget_amount,income_statement_lines!inner(line_key,report_year,report_month)&income_statement_lines.report_year=eq.${reportYear}&income_statement_lines.report_month=eq.${reportMonth}`
+    `${UNION_URL}/rest/v1/income_statement_budgets?select=budget_year,budget_amount,income_statement_lines!inner(line_key,report_year,report_month)&income_statement_lines.report_year=eq.${reportYear}&income_statement_lines.report_month=eq.${reportMonth}`
   );
 }
 
 // ─── FINANCIAL INDICATOR ──────────────────────────────────────────────────────
 async function fetchFinancialIndicator(reportYear, reportMonth) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/financial_indicator?report_year=eq.${reportYear}&report_month=eq.${reportMonth}&limit=1`
+    `${UNION_URL}/rest/v1/financial_indicator?report_year=eq.${reportYear}&report_month=eq.${reportMonth}&limit=1`
   );
 }
 
 // ─── TITHE ACCOUNTABILITY ─────────────────────────────────────────────────────
 async function fetchTitheAccountability(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/tithe_accountability?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/tithe_accountability?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
   );
 }
 
 // ─── YEARLY COMPARATIVE (Comparative page) ────────────────────────────────────
 async function fetchYearlyComparative() {
-  return supabaseRequest(`${SUPABASE_URL}/rest/v1/yearly_comparative?order=year.asc`);
+  return supabaseRequest(`${UNION_URL}/rest/v1/yearly_comparative?order=year.asc`);
 }
 async function fetchNetIncomeVsOpex() {
-  return supabaseRequest(`${SUPABASE_URL}/rest/v1/net_income_vs_opex?order=sort_order.asc`);
+  return supabaseRequest(`${UNION_URL}/rest/v1/net_income_vs_opex?order=sort_order.asc`);
 }
 
 // ─── MONTHLY REPORT ───────────────────────────────────────────────────────────
 async function fetchMonthlyReport(year, month) {
   return supabaseRequest(
-    `${SUPABASE_URL}/rest/v1/monthly_report?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
+    `${UNION_URL}/rest/v1/monthly_report?year=eq.${year}&month=eq.${month}&order=sort_order.asc`
   );
 }
 
