@@ -203,6 +203,7 @@ function toggleMonthDropdown() {
 }
 
 function applyMonthFilter() {
+  resetExtraViews();
   const from = parseInt(document.getElementById('fromMonth').value);
   const to   = parseInt(document.getElementById('toMonth').value);
   if (from > to) { alert('"From" month cannot be after "To" month.'); return; }
@@ -252,6 +253,7 @@ function toggleMain() {
     setTimeout(() => {
       mainCard.classList.add('hidden'); mainCard.style.animation = '';
       overviewCard.classList.remove('hidden'); overviewCard.style.animation = 'fadeSlideIn 0.4s ease forwards';
+      resetExtraViews();
       toggleMainBtn.innerHTML = '&#9650; BACK TO DETAIL VIEW';
       setTimeout(() => overviewCard.style.animation = '', 400);
       const tithes = currentYear === 2025 ? dataTithes2025 : dataTithes2026;
@@ -438,4 +440,13 @@ function toggleNetView() {
   } else {
     showNetView();
   }
+}
+
+// back to the two monthly charts (hides the yearly T&O and net income views)
+function resetExtraViews() {
+  document.getElementById('yearlyView').classList.add('hidden');
+  const yb = document.getElementById('yearlyBtn');
+  yb.classList.remove('active'); yb.innerHTML = 'YEARLY T&O 2019-2026';
+  resetNetView();
+  document.querySelectorAll('#overviewCard > .overview-charts-row:not([id])').forEach(r => r.classList.remove('hidden'));
 }
