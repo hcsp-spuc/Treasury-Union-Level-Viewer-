@@ -9,7 +9,7 @@
 body {
   height: 100vh;
   overflow: hidden;
-  background: #0a1e6e url('../Assets/Background.png') no-repeat;
+  background: #0a1e6e url('../Assets/Background.jpg') no-repeat;
   background-size: cover; 
   background-position: center bottom;
   color: #fff;
